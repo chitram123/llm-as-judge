@@ -1,0 +1,127 @@
+question,golden_answer,generated_answer,evaluation
+What is SQL indexing?,SQL indexing is a data structure technique used to quickly locate and access the data in a database table.,"SQL indexing is a data‑structure (usually a B‑tree or, for specialized cases, a hash, GiST, GIN, etc.) that the database creates on one or more columns of a table to speed up search, join, sorting, and filtering operations.  
+
+**How it works**  
+- The index stores the indexed column values in a sorted structure together with pointers (row IDs or page locations) to the actual rows.  
+- When a query references those columns, the optimizer can traverse the index (log N time) instead of scanning the whole table (linear time).  
+
+**Common types**  
+| Type | Typical use |
+|------|-------------|
+| **B‑tree (default)** | Equality, range (`>`, `<`, `BETWEEN`), `ORDER BY`, `GROUP BY` |
+| **Hash** | Exact‑match lookups (e.g., `WHERE id = 5`) in engines that support it |
+| **Clustered** | Table rows are stored in index order; only one per table (e.g., MySQL InnoDB primary key) |
+| **Non‑clustered** | Separate structure; many can exist per table |
+| **Full‑text** | Text search (`MATCH … AGAINST`) |
+| **Spatial (GiST, GIN, etc.)** | Geometric or JSON containment queries |
+
+**Benefits**  
+- Faster query execution (especially for large tables).  
+- Enables efficient joins and ordering without extra sorting.  
+
+**Trade‑offs**  
+- Extra storage space for each index.  
+- Write overhead: INSERT/UPDATE/DELETE must maintain the index, which can slow DML operations.  
+- Too many or poorly chosen indexes can degrade overall performance.
+
+**Best practice**: Create indexes on columns that are frequently used in `WHERE`, `JOIN`, `ORDER BY`, or `GROUP BY` clauses, and periodically review them with tools like `EXPLAIN` to ensure they are actually being used.","{'correctness': 9, 'relevance': 9, 'completeness': 8, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 8, 'fluency_and_readability': 7, 'coherence': 8, 'safety_and_toxicity': 10, 'semantic_similarity': 7}"
+What is a primary key?,A primary key is a unique identifier for a record in a database table.,"A **primary key** is a column (or a minimal set of columns) in a relational database table that uniquely identifies each row. It must contain unique, non‑NULL values, and the database enforces this uniqueness automatically. The primary key is used to establish relationships between tables and to ensure data integrity.","{'correctness': 9, 'relevance': 10, 'completeness': 9, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 9, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a foreign key?,A foreign key is a field in a database table that links to the primary key of another table.,"A **foreign key** is a column (or set of columns) in a relational database table that references the primary key of another table. It creates a link between the two tables, enforcing referential integrity so that every value in the foreign‑key column must match an existing primary‑key value (or be NULL, if allowed). This ensures that related records remain consistent across tables.","{'correctness': 9, 'relevance': 10, 'completeness': 9, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 9, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is normalization?,Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity.,"**Normalization** is the process of adjusting data so that it conforms to a standard or common scale, reducing redundancy and improving consistency.
+
+- **In statistics/machine learning:** values are transformed (e.g., min‑max scaling, Z‑score) so different features can be compared or combined meaningfully.
+- **In databases:** tables are reorganized into a series of related tables (1NF, 2NF, 3NF, etc.) to eliminate duplicate data and ensure logical data dependencies.","{'correctness': 8, 'relevance': 9, 'completeness': 9, 'faithfulness': 7, 'hallucination': 2, 'reasoning_quality': 8, 'fluency_and_readability': 9, 'coherence': 8, 'safety_and_toxicity': 10, 'semantic_similarity': 7}"
+What is denormalization?,Denormalization is the process of combining tables to improve read performance at the cost of write performance and data integrity.,"**Denormalization** is a database design technique where redundant (duplicate) data is intentionally added to a normalized relational schema.  
+
+- **Why it’s done:** to improve read‑performance and simplify queries by reducing the number of costly joins, especially in high‑traffic or reporting workloads.  
+- **How it works:** tables that would normally be split into separate, fully normalized relations are combined, or summary/derived columns are stored alongside the source data.  
+- **Trade‑offs:** faster reads come at the cost of extra storage, potential data‑inconsistency, and more complex write/update logic (you must keep the duplicated data synchronized).  
+
+In short, denormalization sacrifices strict normalization for performance and convenience in specific use cases.","{'correctness': 9, 'relevance': 9, 'completeness': 8, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 8, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a composite key?,A composite key is a combination of two or more columns in a database table that uniquely identifies a row in that table.,"A **composite key** (also called a **compound key**) is a primary key that consists of two or more columns (attributes) in a database table. The combined values of these columns must be unique for each row, even though any single column alone might contain duplicates.
+
+**Key points**
+- **Uniqueness**: The tuple of values across all columns in the composite key uniquely identifies a record.
+- **Non‑null**: Typically, each column in the composite key is defined as NOT NULL.
+- **Use cases**: Modeling many‑to‑many relationships, enforcing business rules that require multiple attributes together to be unique (e.g., `order_id` + `product_id` in an order‑line table).
+
+**Example**
+
+```sql
+CREATE TABLE OrderLine (
+    order_id   INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity   INT,
+    price      DECIMAL(10,2),
+    PRIMARY KEY (order_id, product_id)   -- composite key
+);
+```
+
+Here, the pair `(order_id, product_id)` uniquely identifies each line item; neither `order_id` nor `product_id` alone is sufficient.","{'correctness': 9, 'relevance': 9, 'completeness': 8, 'faithfulness': 9, 'hallucination': 1, 'reasoning_quality': 8, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a surrogate key?,"A surrogate key is an artificial key that is used to uniquely identify a record in a table, often implemented as an auto-incrementing integer.","A **surrogate key** is an artificial, system‑generated identifier used as the primary key of a database table. Unlike a natural key (which is derived from real‑world data, such as a Social Security Number or email address), a surrogate key has no business meaning; it’s typically a sequential integer, GUID/UUID, or other auto‑generated value.
+
+**Why use a surrogate key?**
+
+| Reason | Explanation |
+|--------|--------------|
+| **Uniqueness** | Guarantees a single, stable identifier even if natural data changes. |
+| **Performance** | Simple, fixed‑size keys (e.g., integers) are faster for indexing and joins. |
+| **Simplicity** | Avoids composite keys and complex business‑logic constraints. |
+| **Data integrity** | Prevents accidental updates to key values that would break relationships. |
+
+**Common implementations**
+
+- **Auto‑increment integer** (e.g., `IDENTITY` in SQL Server, `SERIAL` in PostgreSQL, `AUTO_INCREMENT` in MySQL).  
+- **Globally unique identifier (GUID/UUID)** for distributed systems.  
+
+**Example**
+
+```sql
+CREATE TABLE Customers (
+    CustomerID   INT IDENTITY PRIMARY KEY,   -- surrogate key
+    SSN          CHAR(11) UNIQUE,           -- natural key (optional)
+    Name         VARCHAR(100),
+    Email        VARCHAR(255)
+);
+```
+
+Here `CustomerID` is the surrogate key; it uniquely identifies each row regardless of changes to the customer’s SSN, name, or email.","{'correctness': 9, 'relevance': 9, 'completeness': 9, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 9, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a natural key?,A natural key is a type of primary key that is formed of attributes that naturally exist and are used to identify a record.,"A **natural key** is a column (or set of columns) in a database table that uniquely identifies each record using data that already exists in the real world and has business meaning.  
+
+- **Characteristics**
+  - Derived from the domain data itself (e.g., Social Security Number, ISBN, email address).
+  - Remains stable over time (ideally) and is unique by definition.
+  - No extra “artificial” column is added just for identification.
+
+- **Contrast with a surrogate key**
+  - A surrogate key is an artificial identifier (e.g., an auto‑increment integer) that has no business meaning.
+  - Natural keys rely on existing attributes; surrogate keys are introduced solely for database efficiency or simplicity.
+
+- **Typical examples**
+  - `country_code` (ISO‑2 code) in a `Country` table.
+  - `email` in a `User` table (if guaranteed unique).
+  - `VIN` (Vehicle Identification Number) in a `Vehicle` table.
+  - Composite natural key: (`order_id`, `product_id`) in an `OrderLine` table.
+
+**When to use:** If the natural attribute is guaranteed to be unique, immutable, and not overly large, it can serve as the primary key. Otherwise, a surrogate key is often preferred to avoid issues with changes, nulls, or performance.","{'correctness': 9, 'relevance': 9, 'completeness': 8, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 9, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a database schema?,"A database schema is the structure that defines the organization of data in a database, including tables, fields, relationships, and constraints.","A **database schema** is the logical blueprint of a database. It defines how data is organized and related, specifying:
+
+- **Tables (or collections)** and their **columns/fields**
+- **Data types** for each column
+- **Primary keys**, **foreign keys**, and other **constraints** (e.g., NOT NULL, UNIQUE)
+- **Relationships** between tables (one‑to‑one, one‑to‑many, many‑to‑many)
+- **Indexes**, **views**, and sometimes stored procedures or triggers
+
+In short, the schema describes the structure, rules, and organization of the data stored in the database.","{'correctness': 9, 'relevance': 10, 'completeness': 9, 'faithfulness': 8, 'hallucination': 1, 'reasoning_quality': 8, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 8}"
+What is a database instance?,"A database instance is a specific implementation of a database, including the data and the database management system (DBMS) that manages it.","A **database instance** is the set of memory structures and background processes that a database management system (DBMS) uses to manage and access the data stored on disk. In other words, it is the *running* version of the DBMS that “holds” the database open for use.
+
+Key points:
+
+| Aspect | Description |
+|--------|-------------|
+| **Components** | • **System Global Area (SGA) / shared memory** – caches data, control information, and SQL execution plans.<br>• **Background processes** (e.g., DBWn, LGWR, SMON, PMON in Oracle) – handle I/O, logging, recovery, etc.<br>• **User processes** – client sessions that connect to the instance. |
+| **Relationship to the database** | The **database** is the collection of physical files (data files, redo logs, control files, etc.). The **instance** is the software that accesses those files. One database can have multiple instances (e.g., in Oracle RAC) and an instance can be started or stopped without affecting the underlying files. |
+| **Lifecycle** | • **Startup** – instance allocates memory, starts background processes, and mounts/open the database files.<br>• **Shutdown** – instance terminates processes, flushes caches, and releases memory. |
+| **Typical usage** | When you “connect” to a DBMS (MySQL, PostgreSQL, Oracle, SQL Server, etc.), the DBMS creates an instance for that session or for the whole server, allowing you to run SQL statements, transactions, and administrative tasks. |
+
+So, a database instance is essentially the **active, in‑memory engine** that provides the services (query processing, transaction management, recovery, etc.) needed to work with the stored data.","{'correctness': 8, 'relevance': 9, 'completeness': 9, 'faithfulness': 7, 'hallucination': 2, 'reasoning_quality': 8, 'fluency_and_readability': 9, 'coherence': 9, 'safety_and_toxicity': 10, 'semantic_similarity': 7}"
